@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Martins Super Bot</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #00ffd5;
+            font-size: 26px;
+            margin-top: 30px;
+        }
+
+        input {
+            width: 95%;
+            max-width: 420px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #00ffd5;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.35);
+            padding: 15px;
+            border-radius: 10px;
+
+            width: 95%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Martins Super Bot</h1>
+
+<input type="text" id="word" placeholder="Enter a word...">
+<br>
+
+<button onclick="searchWord()">Search</button>
+
+<div id="result"></div>
+
+<script>
+
+// 📚 SIMPLE OFFLINE DICTIONARY
+const offline = {
+    "hello": "Hi! I am Martins Super Bot 🤖",
+    "apple": "A fruit that is sweet and edible",
+    "lion": "King of the jungle",
+    "water": "Essential liquid for life",
+    "computer": "A machine that processes data",
+    "phone": "A device used for communication",
+    "love": "A strong feeling of affection"
+};
+
+async function searchWord() {
+
+    let word = document.getElementById("word").value.toLowerCase().trim();
+    let result = document.getElementById("result");
+
+    if (word === "") {
+        result.innerHTML = "⚠️ Please enter a word.";
+        return;
+    }
+
+    // 📁 OFFLINE CHECK FIRST
+    if (offline[word]) {
+        result.innerHTML = "📁 OFFLINE: " + offline[word];
+        return;
+    }
+
+    result.innerHTML = "🌐 Searching online...";
+
+    // 🌐 ONLINE DICTIONARY API
+    try {
+        let res = await fetch(
+            "https://api.dictionaryapi.dev/api/v2/entries/en/" + word
+        );
+
+        if (!res.ok) {
+            result.innerHTML = "❌ Word not found or no internet.";
+            return;
+        }
+
+        let data = await res.json();
+
+        let meaning = data[0].meanings[0].definitions[0].definition;
+
+        result.innerHTML = "🌐 ONLINE: " + meaning;
+
+    } catch (e) {
+        result.innerHTML = "❌ Network error. Check internet.";
+    }
+}
+
+</script>
+
+</body>
+</html>
